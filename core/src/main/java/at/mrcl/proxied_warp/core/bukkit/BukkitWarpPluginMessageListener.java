@@ -29,7 +29,7 @@ public class BukkitWarpPluginMessageListener implements PluginMessageListener {
         if (ProxiedWarpAPI.getProvider().isPresent()) {
             final var provider = ProxiedWarpAPI.getProvider().get();
             if (!provider.warpExists(codec.warp())) {
-                this.plugin.sendMessage(player, "Warp does not exist: " + codec.warp());
+                this.plugin.sendMessage(player, MessageKey.WARP_NOT_FOUND);
                 return;
             }
         }
