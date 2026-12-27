@@ -18,7 +18,7 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
     @Override
     public void onEnable() {
         new Metrics(this, ProjectVariable.B_STATS_ID_BUNGEECORD);
-        ProxyServer.getInstance().registerChannel(ProjectVariable.CHANNEL);
+        ProxyServer.getInstance().registerChannel(ProjectVariable.CHANNEL_WARP);
         ProxyServer.getInstance().registerChannel(ProjectVariable.CHANNEL_MESSAGE);
         ProxyServer.getInstance().getPluginManager().registerListener(this, this);
     }
@@ -26,7 +26,7 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
     @EventHandler
     public void onPluginMessageEvent(PluginMessageEvent event) {
         try {
-            if (!event.getTag().equals(ProjectVariable.CHANNEL)) return;
+            if (!event.getTag().equals(ProjectVariable.CHANNEL_WARP)) return;
             final var codec = Codec.decode(event.getData());
 
             final var player = getPlayerOrThrow(codec);
@@ -35,14 +35,14 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
             if (!player.getServer().getInfo().getName().equals(server.getName())) {
                 player.connect(server, (result, _) -> {
                     if (result) {
-                        sendPluginMessage(player, ProjectVariable.CHANNEL, codec.encode());
+                        sendPluginMessage(player, ProjectVariable.CHANNEL_WARP, codec.encode());
                     } else {
                         getLogger().warning("Player " + player.getName() + " failed to connect to server " + server.getName());
                         sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " " + MessageKey.CONNECTION_FAILED.name());
                     }
                 });
             } else {
-                sendPluginMessage(player, ProjectVariable.CHANNEL, codec.encode());
+                sendPluginMessage(player, ProjectVariable.CHANNEL_WARP, codec.encode());
             }
         } catch (Exception e) {
             getLogger().severe(e.getMessage());

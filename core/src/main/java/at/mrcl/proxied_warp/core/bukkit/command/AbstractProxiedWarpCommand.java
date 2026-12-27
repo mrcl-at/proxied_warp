@@ -54,7 +54,7 @@ public abstract class AbstractProxiedWarpCommand implements CommandExecutor, Tab
 
         warpInfo.getPlayer().sendPluginMessage(
                 plugin.getPlugin(),
-                ProjectVariable.CHANNEL,
+                ProjectVariable.CHANNEL_WARP,
                 new Codec(warpInfo.player(), warpInfo.server(), warpInfo.warp(), warpInfo.location()).write()
         );
     }

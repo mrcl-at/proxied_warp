@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 @Plugin( id = "proxied_warp", name = "proxied_warp", version = "1.3.0", authors = { "mrcl" })
 public class VelocityWarpPlugin {
 
-    private static final MinecraftChannelIdentifier CHANNEL_IDENTIFIER = MinecraftChannelIdentifier.from(ProjectVariable.CHANNEL);
+    private static final MinecraftChannelIdentifier CHANNEL_IDENTIFIER_WARP = MinecraftChannelIdentifier.from(ProjectVariable.CHANNEL_WARP);
     private static final MinecraftChannelIdentifier CHANNEL_IDENTIFIER_MESSAGE = MinecraftChannelIdentifier.from(ProjectVariable.CHANNEL_MESSAGE);
 
     private final ProxyServer server;
@@ -34,14 +34,14 @@ public class VelocityWarpPlugin {
 
     @Subscribe
     public void onProxyInitializeEvent(ProxyInitializeEvent event) {
-        server.getChannelRegistrar().register(CHANNEL_IDENTIFIER);
+        server.getChannelRegistrar().register(CHANNEL_IDENTIFIER_WARP);
         server.getChannelRegistrar().register(CHANNEL_IDENTIFIER_MESSAGE);
         metricsFactory.make(this, ProjectVariable.B_STATS_ID_VELOCITY);
     }
 
     @Subscribe
     public void onPluginMessageEvent(PluginMessageEvent event) {
-        if (!event.getIdentifier().equals(CHANNEL_IDENTIFIER)) return;
+        if (!event.getIdentifier().equals(CHANNEL_IDENTIFIER_WARP)) return;
         event.setResult(PluginMessageEvent.ForwardResult.handled());
 
         try {
@@ -50,7 +50,7 @@ public class VelocityWarpPlugin {
             server.getPlayer(codec.player()).ifPresentOrElse(player -> {
                 server.getServer(codec.server()).ifPresentOrElse(registeredServer -> {
                     if (player.getCurrentServer().isPresent() && player.getCurrentServer().get().getServerInfo().equals(registeredServer)) {
-                        sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER, codec.encode());
+                        sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_WARP, codec.encode());
                     } else {
                         player.createConnectionRequest(registeredServer)
                                 .connect()
@@ -60,12 +60,12 @@ public class VelocityWarpPlugin {
                                         sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_MESSAGE, codec.player() + " " + MessageKey.CONNECTION_FAILED.name());
                                         return;
                                     }
-                                    sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER, codec.encode());
+                                    sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_WARP, codec.encode());
                                 });
                     }
                 }, () ->  {
                     logger.error("Server not found: {}", codec.server());
-                    sendPluginMessage(player.getCurrentServer().get().getServer(), CHANNEL_IDENTIFIER, player.getUsername() + " " + MessageKey.SERVER_NOT_FOUND.name());
+                    sendPluginMessage(player.getCurrentServer().get().getServer(), CHANNEL_IDENTIFIER_WARP, player.getUsername() + " " + MessageKey.SERVER_NOT_FOUND.name());
                 });
             }, () -> logger.error("Player not found: {}", codec.player()));
         } catch (Exception exception) {

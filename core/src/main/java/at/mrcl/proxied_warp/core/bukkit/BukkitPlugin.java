@@ -14,8 +14,8 @@ public interface BukkitPlugin {
 
     default void enable() {
         final var messenger = getPlugin().getServer().getMessenger();
-        messenger.registerOutgoingPluginChannel(getPlugin(), ProjectVariable.CHANNEL);
-        messenger.registerIncomingPluginChannel(getPlugin(), ProjectVariable.CHANNEL, new BukkitWarpPluginMessageListener(this));
+        messenger.registerOutgoingPluginChannel(getPlugin(), ProjectVariable.CHANNEL_WARP);
+        messenger.registerIncomingPluginChannel(getPlugin(), ProjectVariable.CHANNEL_WARP, new BukkitWarpPluginMessageListener(this));
         messenger.registerIncomingPluginChannel(getPlugin(), ProjectVariable.CHANNEL_MESSAGE, new BukkitMessagePluginMessageListener(this));
 
         getCommand("proxiedwarp").setExecutor(new ProxiedWarpCommand(this));
