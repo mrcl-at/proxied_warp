@@ -2,7 +2,7 @@ package at.mrcl.proxied_warp.core.codec;
 
 import com.google.common.io.ByteStreams;
 
-public record WarpCodec(String player, String server, String warp, String location) {
+public record WarpCodec(String player, String server, String warp, String location) implements Codec {
 
     public static WarpCodec decode(String[] args) {
         if (args.length != 3) throw new IllegalArgumentException("Invalid message format");
@@ -20,11 +20,5 @@ public record WarpCodec(String player, String server, String warp, String locati
 
     public String encode() {
         return player + ";" + server + ";" + warp + ";" + location;
-    }
-
-    public byte[] write() {
-        final var stream = ByteStreams.newDataOutput();
-        stream.writeUTF(encode());
-        return stream.toByteArray();
     }
 }

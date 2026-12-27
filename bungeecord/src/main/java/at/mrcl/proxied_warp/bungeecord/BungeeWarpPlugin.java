@@ -2,6 +2,8 @@ package at.mrcl.proxied_warp.bungeecord;
 
 import at.mrcl.proxied_warp.core.ProjectVariable;
 import at.mrcl.proxied_warp.core.bukkit.MessageKey;
+import at.mrcl.proxied_warp.core.codec.Codec;
+import at.mrcl.proxied_warp.core.codec.FallbackCodec;
 import at.mrcl.proxied_warp.core.codec.WarpCodec;
 import com.google.common.io.ByteStreams;
 import net.md_5.bungee.api.ProxyServer;
@@ -26,8 +28,8 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
     @EventHandler
     public void onPluginMessageEvent(PluginMessageEvent event) {
         try {
-            if (!event.getTag().equals(ProjectVariable.CHANNEL_WARP)) return;
-            final var codec = WarpCodec.decode(event.getData());
+            final var codec = getCodec(event);
+            if (codec == null) return;
 
             final var player = getPlayerOrThrow(codec);
             final var server = getServerOrThrow(player, codec);
@@ -35,31 +37,37 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
             if (!player.getServer().getInfo().getName().equals(server.getName())) {
                 player.connect(server, (result, _) -> {
                     if (result) {
-                        sendPluginMessage(player, ProjectVariable.CHANNEL_WARP, codec.encode());
+                        sendPluginMessage(player, event.getTag(), codec.encode());
                     } else {
                         getLogger().warning("Player " + player.getName() + " failed to connect to server " + server.getName());
                         sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " " + MessageKey.CONNECTION_FAILED.name());
                     }
                 });
             } else {
-                sendPluginMessage(player, ProjectVariable.CHANNEL_WARP, codec.encode());
+                sendPluginMessage(player, event.getTag(), codec.encode());
             }
         } catch (Exception e) {
             getLogger().severe(e.getMessage());
         }
     }
 
-    private ProxiedPlayer getPlayerOrThrow(WarpCodec warpCodec) {
-        final var player = ProxyServer.getInstance().getPlayer(warpCodec.player());
-        if (player != null) return player;
-        throw new IllegalArgumentException("Player " + warpCodec.player() + " not found!");
+    private Codec getCodec(PluginMessageEvent event) {
+        if (event.getTag().equals(ProjectVariable.CHANNEL_WARP)) return WarpCodec.decode(event.getData());
+        if (event.getTag().equals(ProjectVariable.CHANNEL_FALLBACK)) return FallbackCodec.decode(event.getData());
+        return null;
     }
 
-    private ServerInfo getServerOrThrow(ProxiedPlayer player, WarpCodec warpCodec) {
-        final var server = ProxyServer.getInstance().getServerInfo(warpCodec.server());
+    private ProxiedPlayer getPlayerOrThrow(Codec codec) {
+        final var player = ProxyServer.getInstance().getPlayer(codec.player());
+        if (player != null) return player;
+        throw new IllegalArgumentException("Player " + codec.player() + " not found!");
+    }
+
+    private ServerInfo getServerOrThrow(ProxiedPlayer player, Codec codec) {
+        final var server = ProxyServer.getInstance().getServerInfo(codec.server());
         if (server != null) return server;
         sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " " + MessageKey.SERVER_NOT_FOUND.name());
-        throw new IllegalArgumentException("Server " + warpCodec.server() + " not found!");
+        throw new IllegalArgumentException("Server " + codec.server() + " not found!");
     }
 
     private void sendPluginMessage(ProxiedPlayer player, String channel, String message) {

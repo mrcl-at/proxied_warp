@@ -2,6 +2,8 @@ package at.mrcl.proxied_warp.velocity;
 
 import at.mrcl.proxied_warp.core.ProjectVariable;
 import at.mrcl.proxied_warp.core.bukkit.MessageKey;
+import at.mrcl.proxied_warp.core.codec.FallbackCodec;
+import at.mrcl.proxied_warp.core.codec.Codec;
 import at.mrcl.proxied_warp.core.codec.WarpCodec;
 import com.google.common.io.ByteStreams;
 import com.google.inject.Inject;
@@ -41,16 +43,14 @@ public class VelocityWarpPlugin {
 
     @Subscribe
     public void onPluginMessageEvent(PluginMessageEvent event) {
-        if (!event.getIdentifier().equals(CHANNEL_IDENTIFIER_WARP)) return;
-        event.setResult(PluginMessageEvent.ForwardResult.handled());
-
         try {
-            final var codec = WarpCodec.decode(event.getData());
+            final var codec = getCodec(event);
+            if (codec == null) return;
 
             server.getPlayer(codec.player()).ifPresentOrElse(player -> {
                 server.getServer(codec.server()).ifPresentOrElse(registeredServer -> {
-                    if (player.getCurrentServer().isPresent() && player.getCurrentServer().get().getServerInfo().equals(registeredServer)) {
-                        sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_WARP, codec.encode());
+                    if (player.getCurrentServer().isPresent() && player.getCurrentServer().get().getServerInfo().equals(registeredServer.getServerInfo())) {
+                        sendPluginMessage(registeredServer, MinecraftChannelIdentifier.from(event.getIdentifier().getId()), codec.encode());
                     } else {
                         player.createConnectionRequest(registeredServer)
                                 .connect()
@@ -60,17 +60,25 @@ public class VelocityWarpPlugin {
                                         sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_MESSAGE, codec.player() + " " + MessageKey.CONNECTION_FAILED.name());
                                         return;
                                     }
-                                    sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_WARP, codec.encode());
+                                    sendPluginMessage(registeredServer, MinecraftChannelIdentifier.from(event.getIdentifier().getId()), codec.encode());
                                 });
                     }
                 }, () ->  {
                     logger.error("Server not found: {}", codec.server());
-                    sendPluginMessage(player.getCurrentServer().get().getServer(), CHANNEL_IDENTIFIER_WARP, player.getUsername() + " " + MessageKey.SERVER_NOT_FOUND.name());
+                    sendPluginMessage(player.getCurrentServer().get().getServer(), CHANNEL_IDENTIFIER_MESSAGE, player.getUsername() + " " + MessageKey.SERVER_NOT_FOUND.name());
                 });
             }, () -> logger.error("Player not found: {}", codec.player()));
         } catch (Exception exception) {
             logger.error("Error while processing message: {}", exception.getMessage());
+        } finally {
+            event.setResult(PluginMessageEvent.ForwardResult.handled());
         }
+    }
+
+    private Codec getCodec(PluginMessageEvent event) {
+        if (event.getIdentifier().equals(CHANNEL_IDENTIFIER_WARP)) return WarpCodec.decode(event.getData());
+        if (event.getIdentifier().equals(CHANNEL_IDENTIFIER_MESSAGE)) return FallbackCodec.decode(event.getData());
+        return null;
     }
 
     private void sendPluginMessage(RegisteredServer server, MinecraftChannelIdentifier channel,  String message) {
