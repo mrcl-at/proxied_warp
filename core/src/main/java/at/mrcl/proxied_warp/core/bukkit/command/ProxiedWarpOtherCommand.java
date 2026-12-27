@@ -1,6 +1,8 @@
 package at.mrcl.proxied_warp.core.bukkit.command;
 
 import at.mrcl.proxied_warp.core.bukkit.BukkitPlugin;
+import at.mrcl.proxied_warp.core.bukkit.LocationSerializer;
+import at.mrcl.proxied_warp.core.bukkit.MessageKey;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -18,7 +20,14 @@ public class ProxiedWarpOtherCommand extends AbstractProxiedWarpCommand {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        makeChecksThenSendPluginMessage(sender, WarpInfo.getInfo(plugin, true, args.length > 0 ? args[0] : null, args));
+        final var warpInfo = WarpInfo.getInfo(
+                plugin,
+                true,
+                args.length > 0 ? args[0] : null,
+                args,
+                sender instanceof Player p ? LocationSerializer.serialize(p.getLocation()) : "{}"
+        );
+        makeChecksThenSendPluginMessage(sender, warpInfo);
         return true;
     }
 
@@ -35,7 +44,7 @@ public class ProxiedWarpOtherCommand extends AbstractProxiedWarpCommand {
     }
 
     @Override
-    protected Usage getUsage() {
-        return new Usage("usage-other", plugin.getMessageUsageOther());
+    protected MessageKey getUsage() {
+        return MessageKey.USAGE_OTHER;
     }
 }

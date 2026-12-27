@@ -2,6 +2,7 @@ package at.mrcl.proxied_warp.core.bukkit.command;
 
 import at.mrcl.proxied_warp.core.ProjectVariable;
 import at.mrcl.proxied_warp.core.bukkit.BukkitPlugin;
+import at.mrcl.proxied_warp.core.bukkit.MessageKey;
 import at.mrcl.proxied_warp.core.codec.Codec;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -20,20 +21,19 @@ public abstract class AbstractProxiedWarpCommand implements CommandExecutor, Tab
         this.permissionPrefix = permissionPrefix;
     }
 
-    protected record Usage(String key, String fallback) {}
-    protected abstract Usage getUsage();
+    protected abstract MessageKey getUsage();
 
     protected boolean isServerWhitelistedOrSendMessage(String server, CommandSender sender) {
         final var list = plugin.getConfig().getStringList("whitelisted-servers");
         final var is = list.isEmpty() || list.stream().anyMatch(server::equalsIgnoreCase);
-        if (!is) this.plugin.sendMessage(sender, "server-not-whitelisted", plugin.getMessageServerNotWhitelisted());
+        if (!is) this.plugin.sendMessage(sender, MessageKey.SERVER_NOT_WHITELISTED);
         return is;
     }
 
     protected boolean isWarpWhitelistedOrSendMessage(String warp, CommandSender sender) {
         final var list = plugin.getConfig().getStringList("whitelisted-warps");
         final var is = list.isEmpty() || list.stream().anyMatch(warp::equalsIgnoreCase);
-        if (!is) this.plugin.sendMessage(sender, "warp-not-whitelisted", plugin.getMessageWarpNotWhitelisted());
+        if (!is) this.plugin.sendMessage(sender, MessageKey.WARP_NOT_WHITELISTED);
         return is;
     }
 
@@ -41,12 +41,12 @@ public abstract class AbstractProxiedWarpCommand implements CommandExecutor, Tab
         if (!plugin.getConfig().getBoolean("need-permission")) return true;
         if (sender.hasPermission(this.permissionPrefix + "*")) return true;
         if (sender.hasPermission(this.permissionPrefix + warp)) return true;
-        this.plugin.sendMessage(sender, "permission", plugin.getMessagePermission());
+        this.plugin.sendMessage(sender, MessageKey.PERMISSION);
         return false;
     }
 
     protected void makeChecksThenSendPluginMessage(CommandSender sender, WarpInfo warpInfo) {
-        if (warpInfo.isEmptyThenSendMessage(this, sender)) return;
+        if (warpInfo.isEmptyThenSendMessage(this, sender, getUsage())) return;
         if (!hasPermissionOrSendMessage(warpInfo.warp(), sender)) return;
         if (warpInfo.checkPlayerOrEmptyThenSendMessage(this, sender)) return;
         if (!isServerWhitelistedOrSendMessage(warpInfo.server(), sender)) return;
@@ -55,7 +55,7 @@ public abstract class AbstractProxiedWarpCommand implements CommandExecutor, Tab
         warpInfo.getPlayer().sendPluginMessage(
                 plugin.getPlugin(),
                 ProjectVariable.CHANNEL,
-                new Codec(warpInfo.player(), warpInfo.server(), warpInfo.warp()).write()
+                new Codec(warpInfo.player(), warpInfo.server(), warpInfo.warp(), warpInfo.location()).write()
         );
     }
 
