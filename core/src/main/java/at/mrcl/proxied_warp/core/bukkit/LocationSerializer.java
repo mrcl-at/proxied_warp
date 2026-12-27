@@ -1,6 +1,6 @@
 package at.mrcl.proxied_warp.core.bukkit;
 
-import at.mrcl.proxied_warp.core.codec.LocationCodec;
+import at.mrcl.proxied_warp.core.codec.LocationData;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import org.bukkit.Bukkit;
@@ -12,7 +12,7 @@ public class LocationSerializer {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
     public static @NonNull String serialize(Location location) {
-        return GSON.toJson(new LocationCodec(
+        return GSON.toJson(new LocationData(
                 location.getWorld().getName(),
                 location.getX(),
                 location.getY(),
@@ -24,7 +24,7 @@ public class LocationSerializer {
 
     public static @Nullable Location deserialize(String location) {
         if (location.equalsIgnoreCase("{}")) return null;
-        final var codec = GSON.fromJson(location, LocationCodec.class);
+        final var codec = GSON.fromJson(location, LocationData.class);
         return new Location(
                 Bukkit.getWorld(codec.world()),
                 codec.x(),
