@@ -3,7 +3,7 @@ package at.mrcl.proxied_warp.core.bukkit.command;
 import at.mrcl.proxied_warp.core.ProjectVariable;
 import at.mrcl.proxied_warp.core.bukkit.BukkitPlugin;
 import at.mrcl.proxied_warp.core.bukkit.MessageKey;
-import at.mrcl.proxied_warp.core.codec.Codec;
+import at.mrcl.proxied_warp.core.codec.WarpCodec;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
@@ -55,7 +55,7 @@ public abstract class AbstractProxiedWarpCommand implements CommandExecutor, Tab
         warpInfo.getPlayer().sendPluginMessage(
                 plugin.getPlugin(),
                 ProjectVariable.CHANNEL_WARP,
-                new Codec(warpInfo.player(), warpInfo.server(), warpInfo.warp(), warpInfo.location()).write()
+                new WarpCodec(warpInfo.player(), warpInfo.server(), warpInfo.warp(), warpInfo.location()).write()
         );
     }
 

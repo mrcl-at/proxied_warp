@@ -7,4 +7,5 @@ public class ProjectVariable {
 
     public static final String CHANNEL_WARP = "proxied_warp:warp";
     public static final String CHANNEL_MESSAGE = "proxied_warp:message";
+    public static final String CHANNEL_FALLBACK = "proxied_warp:fallback";
 }

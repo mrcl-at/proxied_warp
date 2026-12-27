@@ -2,19 +2,19 @@ package at.mrcl.proxied_warp.core.codec;
 
 import com.google.common.io.ByteStreams;
 
-public record Codec(String player, String server, String warp, String location) {
+public record WarpCodec(String player, String server, String warp, String location) {
 
-    public static Codec decode(String[] args) {
+    public static WarpCodec decode(String[] args) {
         if (args.length != 3) throw new IllegalArgumentException("Invalid message format");
-        return new Codec(args[0], args[1], args[2], args[3]);
+        return new WarpCodec(args[0], args[1], args[2], args[3]);
     }
 
-    public static Codec decode(String message) {
+    public static WarpCodec decode(String message) {
         final var args = message.split(";");
         return decode(args);
     }
 
-    public static Codec decode(byte[] data) {
+    public static WarpCodec decode(byte[] data) {
         return decode(ByteStreams.newDataInput(data).readUTF());
     }
 

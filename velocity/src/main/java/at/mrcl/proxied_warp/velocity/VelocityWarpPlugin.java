@@ -2,7 +2,7 @@ package at.mrcl.proxied_warp.velocity;
 
 import at.mrcl.proxied_warp.core.ProjectVariable;
 import at.mrcl.proxied_warp.core.bukkit.MessageKey;
-import at.mrcl.proxied_warp.core.codec.Codec;
+import at.mrcl.proxied_warp.core.codec.WarpCodec;
 import com.google.common.io.ByteStreams;
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.Subscribe;
@@ -45,7 +45,7 @@ public class VelocityWarpPlugin {
         event.setResult(PluginMessageEvent.ForwardResult.handled());
 
         try {
-            final var codec = Codec.decode(event.getData());
+            final var codec = WarpCodec.decode(event.getData());
 
             server.getPlayer(codec.player()).ifPresentOrElse(player -> {
                 server.getServer(codec.server()).ifPresentOrElse(registeredServer -> {

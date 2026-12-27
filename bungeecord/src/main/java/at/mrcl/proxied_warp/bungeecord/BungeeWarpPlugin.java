@@ -2,7 +2,7 @@ package at.mrcl.proxied_warp.bungeecord;
 
 import at.mrcl.proxied_warp.core.ProjectVariable;
 import at.mrcl.proxied_warp.core.bukkit.MessageKey;
-import at.mrcl.proxied_warp.core.codec.Codec;
+import at.mrcl.proxied_warp.core.codec.WarpCodec;
 import com.google.common.io.ByteStreams;
 import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.config.ServerInfo;
@@ -27,7 +27,7 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
     public void onPluginMessageEvent(PluginMessageEvent event) {
         try {
             if (!event.getTag().equals(ProjectVariable.CHANNEL_WARP)) return;
-            final var codec = Codec.decode(event.getData());
+            final var codec = WarpCodec.decode(event.getData());
 
             final var player = getPlayerOrThrow(codec);
             final var server = getServerOrThrow(player, codec);
@@ -49,17 +49,17 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
         }
     }
 
-    private ProxiedPlayer getPlayerOrThrow(Codec codec) {
-        final var player = ProxyServer.getInstance().getPlayer(codec.player());
+    private ProxiedPlayer getPlayerOrThrow(WarpCodec warpCodec) {
+        final var player = ProxyServer.getInstance().getPlayer(warpCodec.player());
         if (player != null) return player;
-        throw new IllegalArgumentException("Player " + codec.player() + " not found!");
+        throw new IllegalArgumentException("Player " + warpCodec.player() + " not found!");
     }
 
-    private ServerInfo getServerOrThrow(ProxiedPlayer player, Codec codec) {
-        final var server = ProxyServer.getInstance().getServerInfo(codec.server());
+    private ServerInfo getServerOrThrow(ProxiedPlayer player, WarpCodec warpCodec) {
+        final var server = ProxyServer.getInstance().getServerInfo(warpCodec.server());
         if (server != null) return server;
         sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " " + MessageKey.SERVER_NOT_FOUND.name());
-        throw new IllegalArgumentException("Server " + codec.server() + " not found!");
+        throw new IllegalArgumentException("Server " + warpCodec.server() + " not found!");
     }
 
     private void sendPluginMessage(ProxiedPlayer player, String channel, String message) {
