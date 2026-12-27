@@ -9,11 +9,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 import org.jspecify.annotations.NonNull;
 
-public class BukkitWarpPluginMessageListener implements PluginMessageListener {
+public class BukkitWarpFallbackPluginMessageListener implements PluginMessageListener {
 
     private final BukkitPlugin plugin;
 
-    public BukkitWarpPluginMessageListener(BukkitPlugin plugin) {
+    public BukkitWarpFallbackPluginMessageListener(BukkitPlugin plugin) {
         this.plugin = plugin;
     }
 
