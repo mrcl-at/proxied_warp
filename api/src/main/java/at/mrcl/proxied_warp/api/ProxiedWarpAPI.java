@@ -1,4 +1,4 @@
-package at.mrcl.proxied_warp.core;
+package at.mrcl.proxied_warp.api;
 
 import at.mrcl.proxied_warp.core.bukkit.provider.WarpProvider;
 import org.jspecify.annotations.NonNull;

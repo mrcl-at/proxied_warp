@@ -1,4 +1,4 @@
-package at.mrcl.proxied_warp.core.bukkit.provider;
+package at.mrcl.proxied_warp.api;
 
 import org.jspecify.annotations.NullMarked;
 
