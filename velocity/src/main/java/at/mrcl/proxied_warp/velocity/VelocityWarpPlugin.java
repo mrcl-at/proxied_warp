@@ -1,6 +1,7 @@
 package at.mrcl.proxied_warp.velocity;
 
 import at.mrcl.proxied_warp.core.ProjectVariable;
+import at.mrcl.proxied_warp.core.bukkit.MessageKey;
 import at.mrcl.proxied_warp.core.codec.Codec;
 import com.google.common.io.ByteStreams;
 import com.google.inject.Inject;
@@ -56,7 +57,7 @@ public class VelocityWarpPlugin {
                                 .whenComplete((result, throwable) -> {
                                     if (throwable != null) {
                                         logger.error("Error while connecting to server: {}", throwable.getMessage());
-                                        sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_MESSAGE, codec.player() + " connection-failed");
+                                        sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER_MESSAGE, codec.player() + " " + MessageKey.CONNECTION_FAILED.name());
                                         return;
                                     }
                                     sendPluginMessage(registeredServer, CHANNEL_IDENTIFIER, codec.encode());
@@ -64,7 +65,7 @@ public class VelocityWarpPlugin {
                     }
                 }, () ->  {
                     logger.error("Server not found: {}", codec.server());
-                    sendPluginMessage(player.getCurrentServer().get().getServer(), CHANNEL_IDENTIFIER, player.getUsername() + " server-not-found");
+                    sendPluginMessage(player.getCurrentServer().get().getServer(), CHANNEL_IDENTIFIER, player.getUsername() + " " + MessageKey.SERVER_NOT_FOUND.name());
                 });
             }, () -> logger.error("Player not found: {}", codec.player()));
         } catch (Exception exception) {

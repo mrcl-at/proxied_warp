@@ -33,6 +33,6 @@ public class BukkitMessagePluginMessageListener implements PluginMessageListener
             return;
         }
 
-        this.plugin.sendMessage(commandSender, message[1]);
+        this.plugin.sendMessage(commandSender, MessageKey.valueOf(message[1]));
     }
 }

@@ -1,6 +1,7 @@
 package at.mrcl.proxied_warp.bungeecord;
 
 import at.mrcl.proxied_warp.core.ProjectVariable;
+import at.mrcl.proxied_warp.core.bukkit.MessageKey;
 import at.mrcl.proxied_warp.core.codec.Codec;
 import com.google.common.io.ByteStreams;
 import net.md_5.bungee.api.ProxyServer;
@@ -37,7 +38,7 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
                         sendPluginMessage(player, ProjectVariable.CHANNEL, codec.encode());
                     } else {
                         getLogger().warning("Player " + player.getName() + " failed to connect to server " + server.getName());
-                        sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " connection-failed");
+                        sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " " + MessageKey.CONNECTION_FAILED.name());
                     }
                 });
             } else {
@@ -57,7 +58,7 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
     private ServerInfo getServerOrThrow(ProxiedPlayer player, Codec codec) {
         final var server = ProxyServer.getInstance().getServerInfo(codec.server());
         if (server != null) return server;
-        sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " server-not-found");
+        sendPluginMessage(player, ProjectVariable.CHANNEL_MESSAGE, player.getName() + " " + MessageKey.SERVER_NOT_FOUND.name());
         throw new IllegalArgumentException("Server " + codec.server() + " not found!");
     }
 
