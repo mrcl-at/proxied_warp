@@ -27,15 +27,9 @@ public interface BukkitPlugin {
         getConfig().addDefault("whitelisted-servers", new String[]{});
         getConfig().addDefault("whitelisted-warps", new String[]{});
         getConfig().addDefault("aliases", null);
-        getConfig().addDefault("message.usage", MessageKey.USAGE.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.usage-other", MessageKey.USAGE_OTHER.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.permission", MessageKey.PERMISSION.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.server-not-whitelisted", MessageKey.SERVER_NOT_WHITELISTED.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.warp-not-whitelisted", MessageKey.WARP_NOT_WHITELISTED.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.player-not-online", MessageKey.PLAYER_NOT_ONLINE.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.key-not-found", MessageKey.KEY_NOT_FOUND.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.server-not-found", MessageKey.SERVER_NOT_FOUND.getDefault(isPaperPlugin()));
-        getConfig().addDefault("message.connection-failed", MessageKey.CONNECTION_FAILED.getDefault(isPaperPlugin()));
+        for (var key : MessageKey.values()) {
+            getConfig().addDefault("message." + key.getKey(), key.getDefault(isPaperPlugin()));
+        }
         getConfig().options().copyDefaults(true);
         saveConfig();
     }
