@@ -11,7 +11,7 @@ public class SpigotWarpPlugin extends JavaPlugin implements BukkitPlugin {
 
     @Override
     public void onEnable() {
-        enable(false);
+        enable();
         new Metrics(this, ProjectVariable.B_STATS_ID_BUKKIT);
     }
 
@@ -26,7 +26,12 @@ public class SpigotWarpPlugin extends JavaPlugin implements BukkitPlugin {
     }
 
     @Override
+    public boolean isPaperPlugin() {
+        return false;
+    }
+
+    @Override
     public void sendMessage(CommandSender sender, MessageKey key) {
-        sender.sendMessage(getMessage(key, MessageKey.KEY_NOT_FOUND.getDefault(false)).formatted(key).replace("&", "§"));
+        sender.sendMessage(getMessage(key, MessageKey.KEY_NOT_FOUND.getDefault(isPaperPlugin())).formatted(key).replace("&", "§"));
     }
 }

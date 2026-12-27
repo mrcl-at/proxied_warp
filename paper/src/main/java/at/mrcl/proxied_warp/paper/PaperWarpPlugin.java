@@ -13,13 +13,18 @@ public class PaperWarpPlugin extends JavaPlugin implements BukkitPlugin {
 
     @Override
     public void onEnable() {
-        enable(true);
+        enable();
         new Metrics(this, ProjectVariable.B_STATS_ID_BUKKIT);
     }
 
     @Override
     public JavaPlugin getPlugin() {
         return this;
+    }
+
+    @Override
+    public boolean isPaperPlugin() {
+        return true;
     }
 
     @Override
@@ -30,7 +35,7 @@ public class PaperWarpPlugin extends JavaPlugin implements BukkitPlugin {
     @Override
     public void sendMessage(CommandSender sender, MessageKey key) {
         final var component = MiniMessage.miniMessage().deserialize(
-                getMessage(key, MessageKey.KEY_NOT_FOUND.getDefault(true)),
+                getMessage(key, MessageKey.KEY_NOT_FOUND.getDefault(isPaperPlugin())),
                 Placeholder.parsed("key", key.getKey())
         );
         sender.sendMessage(component);
