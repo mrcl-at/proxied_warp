@@ -16,6 +16,7 @@
         <module>paper</module>
         <module>spigot</module>
         <module>bungeecord</module>
+        <module>example-provider-plugin</module>
     </modules>
 
     <developers>
