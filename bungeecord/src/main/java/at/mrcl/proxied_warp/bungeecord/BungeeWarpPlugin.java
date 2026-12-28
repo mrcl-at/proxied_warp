@@ -89,10 +89,15 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
     }
 
     private void sendPluginMessage(ProxiedPlayer player, String channel, String message) {
-        final var output = ByteStreams.newDataOutput();
-        output.writeUTF(message);
-        if (player.getServer() != null) {
-            player.getServer().sendData(channel, output.toByteArray());
-        }
+        ProxyServer.getInstance().getScheduler().runAsync(this, () -> {
+            try {
+                Thread.sleep(200);
+            } catch (InterruptedException _) {}
+            final var output = ByteStreams.newDataOutput();
+            output.writeUTF(message);
+            if (player.getServer() != null) {
+                player.getServer().sendData(channel, output.toByteArray());
+            }
+        });
     }
 }
