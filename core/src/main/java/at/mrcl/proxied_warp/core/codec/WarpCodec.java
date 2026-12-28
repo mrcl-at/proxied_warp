@@ -5,7 +5,7 @@ import com.google.common.io.ByteStreams;
 public record WarpCodec(String player, String server, String warp, String location) implements Codec {
 
     public static WarpCodec decode(String[] args) {
-        if (args.length != 3) throw new IllegalArgumentException("Invalid message format");
+        if (args.length != 4) throw new IllegalArgumentException("Invalid message format");
         return new WarpCodec(args[0], args[1], args[2], args[3]);
     }
 
