@@ -4,7 +4,7 @@
 
 Proxied Warp allows players to teleport [B]across servers[/B] within a Velocity or BungeeCord network by triggering an existing warp plugin (e.g., Essentials, or similar) on the target server. The player doesn't need to manually switch servers – Proxied Warp automatically connects them to the target server and then executes the warp command there.
 
-The project consists of four modules:
+The project includes four platform modules:
 
 [TABLE]
 [TR]
@@ -29,23 +29,33 @@ The project consists of four modules:
 [/TR]
 [/TABLE]
 
+It also includes shared [B]core[/B] and [B]api[/B] modules and an [B]example-provider-plugin[/B] demonstrating the provider API.
+
 [SIZE=4][B]How It Works[/B][/SIZE]
 
-Communication between the proxy and backend servers happens via the shared [B]Plugin Messaging Channels[/B] [B]proxied_warp:warp[/B] and [B]proxied_warp:message[/B].
+Communication between the proxy and backend servers happens via the shared [B]Plugin Messaging Channels[/B] [B]proxied_warp:warp[/B], [B]proxied_warp:message[/B], and [B]proxied_warp:fallback[/B].
 
 The process works as follows:
 
 [LIST=1]
 [*][B]Player executes command[/B] – On a backend server, the player calls the registered command with a target server and warp name (e.g., [B]/proxiedwarp lobby spawn[/B]).
-[*][B]Backend plugin sends message[/B] – The plugin ([B]paper[/B] or [B]spigot[/B] module, depending on the server) first checks the input and permission, then builds the message [B]<player> <server> <warp>[/B] and sends it as a plugin message over the channel to the proxy.
+[*][B]Backend plugin sends message[/B] – The plugin ([B]paper[/B] or [B]spigot[/B] module, depending on the server) checks the input and permission, then sends the request and source location to the proxy.
 [*][B]Proxy plugin processes the request[/B] (Velocity or BungeeCord):
 [LIST]
 [*]Checks whether the specified player and target server exist.
 [*]If the player is already on the target server, the message is forwarded directly.
 [*]Otherwise, a connection to the target server is established first, and the message is only forwarded after the server switch succeeds.
 [/LIST]
-[*][B]Target server executes the warp[/B] – The plugin on the target server receives the forwarded message, checks whether the player is online there, and executes the configured warp command with the given warp name.
+[*][B]Target server executes the warp[/B] – If a warp provider is registered, it checks warp existence and player permission. On failure, the player is sent back to the source server and location; otherwise, the configured warp command is executed.
 [/LIST]
+
+Server names are compared case-insensitively.
+
+[SIZE=4][B]Warp Provider API[/B][/SIZE]
+
+An optional provider on the target backend can implement [B]WarpProvider[/B] and register it with [B]ProxiedWarpAPI.setProvider(...)[/B]. It must implement [B]warpExists(warpName)[/B] and may override [B]hasPermission(warpName, playerName)[/B] (which defaults to [B]true[/B]). Only one provider can be registered at a time; unregister it with [B]setProvider(null)[/B] when disabling the plugin. See the [URL='https://github.com/mrcl-at/proxied_warp/tree/v1.4.0/example-provider-plugin']example-provider-plugin[/URL] for an example.
+
+Without a provider, Proxied Warp runs the configured command without checking whether the warp exists or whether the player has permission to use it in the warp plugin.
 
 [SIZE=4][B]Installation[/B][/SIZE]
 
@@ -57,7 +67,7 @@ The process works as follows:
 
 [SIZE=4][B]Configuration (Paper/Spigot Modules)[/B][/SIZE]
 
-On first startup, the respective plugin generates a [B]config.yml[/B] with the following default values:
+On first startup, the respective plugin generates a [B]config.yml[/B] with the following default values. The [B]aliases[/B] example is optional:
 
 [B]paper module:[/B]
 
@@ -70,13 +80,14 @@ aliases:
 message:
   usage: '<red>Usage:</red> /proxiedwarp <server/alias> [<warp>]'
   usage-other: '<red>Usage:</red> /proxiedwarpother <player> <server/alias> [<warp>]'
-  permission: '<red>You do not have permission to do that!</red>'
-  server-not-whitelisted: '<red>This server is not whitelisted!</red>'
-  warp-not-whitelisted: '<red>This warp is not whitelisted!</red>'
-  player-not-online: '<red>Player is not online!</red>'
-  key-not-found: "<red>Key '<key>' not found!"
-  server-not-found: '<red>Server not found!</red>'
-  connection-failed: '<red>Connection failed!</red>'[/CODE]
+  permission: '<red>You do not have permission to do that!'
+  server-not-whitelisted: '<red>This server is not whitelisted!'
+  warp-not-whitelisted: '<red>This warp is not whitelisted!'
+  player-not-online: '<red>Player is not online!'
+  key-not-found: "<red>Key <gray>'<key>'</gray> not found!"
+  server-not-found: '<red>Server not found!'
+  warp-not-found: '<red>Warp not found!'
+  connection-failed: '<red>Connection failed!'[/CODE]
 
 [B]spigot module:[/B]
 
@@ -95,6 +106,7 @@ message:
   player-not-online: '&cPlayer is not online!'
   key-not-found: "&cKey &f'%s' &cnot found!"
   server-not-found: '&cServer not found!'
+  warp-not-found: '&cWarp not found!'
   connection-failed: '&cConnection failed!'[/CODE]
 
 [TABLE]
@@ -115,6 +127,7 @@ message:
 [TR][TD][B]message.player-not-online[/B][/TD][TD]Message shown when the selected player is not online.[/TD][/TR]
 [TR][TD][B]message.key-not-found[/B][/TD][TD]Fallback message used when a configured message key is missing.[/TD][/TR]
 [TR][TD][B]message.server-not-found[/B][/TD][TD]Message shown when the target server cannot be found by the proxy.[/TD][/TR]
+[TR][TD][B]message.warp-not-found[/B][/TD][TD]Message shown when the registered provider cannot find the warp.[/TD][/TR]
 [TR][TD][B]message.connection-failed[/B][/TD][TD]Message shown when the proxy cannot connect the player to the target server.[/TD][/TR]
 [/TABLE]
 
@@ -166,5 +179,5 @@ If [B]need-permission[/B] is set to [B]false[/B] (default), no permission check 
 [SIZE=4][B]Known Limitations[/B][/SIZE]
 
 [LIST]
-[*]Proxied Warp itself does not check whether the specified warp actually exists – this is only checked by the invoked warp plugin on the target server.
+[*]Without a registered provider, warp existence and warp-plugin permissions are not checked before running the command.
 [/LIST]
