@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0] - 2026-12-28
+
+### Added
+- **Warp provider API**: Added a separate API module for registering a provider that checks warp existence and player permissions.
+- **Warp fallbacks**: Return players to their source server and location when a warp check fails.
+
+### Changed
+- Centralized Bukkit message defaults and improved plugin-message handling.
+- Compare server names case-insensitively and delay plugin-message sends asynchronously.
+- Refactored command handling, codecs, and platform-specific plugin classes.
+
+### Fixed
+- Compare server names case-insensitively.
+
 ## [1.3.0] - 2026-08-09
 
 ### Added

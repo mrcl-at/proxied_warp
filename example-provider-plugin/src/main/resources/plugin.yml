@@ -1,0 +1,12 @@
+main: at.mrcl.proxied_warp.example.provider.ProxiedWarpProviderPlugin
+name: proxied_warp-provider-example
+version: 1.4.0
+
+author: mrcl
+
+depend: [proxied_warp]
+
+commands:
+  warp:
+    usage: /warp <warp>
+    description: Teleport to a location.

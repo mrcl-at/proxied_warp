@@ -4,7 +4,7 @@
 
 Proxied Warp allows players to teleport **across servers** within a Velocity or BungeeCord network by triggering an existing warp plugin (e.g., Essentials, or similar) on the target server. The player doesn't need to manually switch servers – Proxied Warp automatically connects them to the target server and then executes the warp command there.
 
-The project consists of four modules:
+The project includes four platform modules:
 
 | Module       | Task                                                                                                                                                                                                                                                |
 |--------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -13,19 +13,49 @@ The project consists of four modules:
 | `spigot`     | Same functionality as the `paper` module, but for **Spigot** backend servers. Messages use legacy Minecraft color codes (`&`) instead of MiniMessage                                                                                                |
 | `bungeecord` | BungeeCord proxy module that forwards warp requests and connects players to the target server                                                                                                                                                       |
 
+It also includes shared `core` and `api` modules and an `example-provider-plugin` demonstrating the provider API.
+
 ## How It Works
 
-Communication between the proxy and backend servers happens via the shared **Plugin Messaging Channels** `proxied_warp:warp` and `proxied_warp:message`.
+Communication between the proxy and backend servers happens via the shared **Plugin Messaging Channels** `proxied_warp:warp`, `proxied_warp:message`, and `proxied_warp:fallback`.
 
 The process works as follows:
 
 1. **Player executes command** – On a backend server, the player calls the registered command with a target server and warp name (e.g., `/proxiedwarp lobby spawn`).
-2. **Backend plugin sends message** – The plugin (`paper` or `spigot` module, depending on the server) first checks the input and permission, then builds the message `<player> <server> <warp>` and sends it as a plugin message over the channel to the proxy.
+2. **Backend plugin sends message** – The plugin (`paper` or `spigot` module, depending on the server) checks the input and permission, then sends the request and source location to the proxy.
 3. **Proxy plugin processes the request** (Velocity or BungeeCord):
    - Checks whether the specified player and target server exist.
    - If the player is already on the target server, the message is forwarded directly.
    - Otherwise, a connection to the target server is established first, and the message is only forwarded after the server switch succeeds.
-4. **Target server executes the warp** – The plugin on the target server receives the forwarded message, checks whether the player is online there, and executes the configured warp command with the given warp name.
+4. **Target server executes the warp** – If a warp provider is registered, it checks warp existence and player permission. On failure, the player is sent back to the source server and location; otherwise, the configured warp command is executed.
+
+Server names are compared case-insensitively.
+
+## Warp Provider API
+
+An optional provider on the target backend can implement `WarpProvider` and register it with `ProxiedWarpAPI.setProvider(...)`. It must implement `warpExists(warpName)` and may override `hasPermission(warpName, playerName)` (which defaults to `true`). Only one provider can be registered at a time; unregister it with `setProvider(null)` when disabling the plugin. See [`example-provider-plugin`](example-provider-plugin) for an example.
+
+Without a provider, Proxied Warp runs the configured command without checking whether the warp exists or whether the player has permission to use it in the warp plugin.
+
+### Using the API with Maven
+
+```xml
+<repositories>
+    <repository>
+        <id>mrcl-repository-releases</id>
+        <url>https://repo.mrcl.at/releases</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>at.mrcl.proxied_warp</groupId>
+        <artifactId>api</artifactId>
+        <version>1.4.0</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
+```
 
 ## Installation
 
@@ -35,7 +65,7 @@ The process works as follows:
 
 ## Configuration (Paper/Spigot Modules)
 
-On first startup, the respective plugin generates a `config.yml` with the following default values:
+On first startup, the respective plugin generates a `config.yml` with the following default values. The `aliases` example is optional:
 
 **`paper` module:**
 
@@ -49,12 +79,13 @@ aliases:
 message:
   usage: '<red>Usage:</red> /proxiedwarp <server/alias> [<warp>]'
   usage-other: '<red>Usage:</red> /proxiedwarpother <player> <server/alias> [<warp>]'
-  permission: '<red>You do not have permission to do that!</red>'
-  server-not-whitelisted: '<red>This server is not whitelisted!</red>'
-  warp-not-whitelisted: '<red>This warp is not whitelisted!</red>'
-  player-not-online: '<red>Player is not online!</red>'
-  key-not-found: "<red>Key '<key>' not found!"
+  permission: '<red>You do not have permission to do that!'
+  server-not-whitelisted: '<red>This server is not whitelisted!'
+  warp-not-whitelisted: '<red>This warp is not whitelisted!'
+  player-not-online: '<red>Player is not online!'
+  key-not-found: "<red>Key <gray>'<key>'</gray> not found!"
   server-not-found: '<red>Server not found!'
+  warp-not-found: '<red>Warp not found!'
   connection-failed: '<red>Connection failed!'
 ```
 
@@ -76,6 +107,7 @@ message:
   player-not-online: '&cPlayer is not online!'
   key-not-found: "&cKey &f'%s' &cnot found!"
   server-not-found: '&cServer not found!'
+  warp-not-found: '&cWarp not found!'
   connection-failed: '&cConnection failed!'
 ```
 
@@ -94,6 +126,7 @@ message:
 | `message.player-not-online`      | Message shown when the selected player is not online.                                                                                             |
 | `message.key-not-found`          | Fallback message used when a configured message key is missing.                                                                                   |
 | `message.server-not-found`       | Message shown when the target server cannot be found by the proxy.                                                                                 |
+| `message.warp-not-found`         | Message shown when the registered provider cannot find the warp.                                                                                  |
 | `message.connection-failed`      | Message shown when the proxy cannot connect the player to the target server.                                                                       |
 
 In the **`paper` module**, messages support [MiniMessage](https://docs.papermc.io/adventure/minimessage/) formatting (e.g. `<red>`, `<bold>`). In the **`spigot` module**, messages use legacy Minecraft color codes with `&` as the formatting character (e.g. `&c` for red) instead, since MiniMessage is not available there.
@@ -140,4 +173,4 @@ If `need-permission` is set to `false` (default), no permission check is perform
 
 ## Known Limitations
 
-- Proxied Warp itself does not check whether the specified warp actually exists – this is only checked by the invoked warp plugin on the target server.
+- Without a registered provider, warp existence and warp-plugin permissions are not checked before running the command.

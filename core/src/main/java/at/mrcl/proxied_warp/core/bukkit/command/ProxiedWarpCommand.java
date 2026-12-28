@@ -1,5 +1,8 @@
-package at.mrcl.proxied_warp.core.bukkit;
+package at.mrcl.proxied_warp.core.bukkit.command;
 
+import at.mrcl.proxied_warp.core.bukkit.BukkitPlugin;
+import at.mrcl.proxied_warp.core.bukkit.LocationSerializer;
+import at.mrcl.proxied_warp.core.bukkit.MessageKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -16,7 +19,14 @@ public class ProxiedWarpCommand extends AbstractProxiedWarpCommand {
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         if (sender instanceof Player player) {
-            makeChecksThenSendPluginMessage(sender, getWarpInfo(false, player.getName(), args));
+            final var warpInfo = WarpInfo.getInfo(
+                    plugin,
+                    false,
+                    player.getName(),
+                    args,
+                    LocationSerializer.serialize(player.getLocation())
+            );
+            makeChecksThenSendPluginMessage(sender, warpInfo);
         } else {
             sender.sendMessage("§cThis command can only be executed by players.");
         }
@@ -34,7 +44,7 @@ public class ProxiedWarpCommand extends AbstractProxiedWarpCommand {
     }
 
     @Override
-    protected Usage getUsage() {
-        return new Usage("usage", plugin.getMessageUsage());
+    protected MessageKey getUsage() {
+        return MessageKey.USAGE;
     }
 }
