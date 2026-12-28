@@ -57,6 +57,24 @@ An optional provider on the target backend can implement [B]WarpProvider[/B] and
 
 Without a provider, Proxied Warp runs the configured command without checking whether the warp exists or whether the player has permission to use it in the warp plugin.
 
+[SIZE=3][B]Using the API with Maven[/B][/SIZE]
+
+[CODE]<repositories>
+    <repository>
+        <id>mrcl-repository-releases</id>
+        <url>https://repo.mrcl.at/releases</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>at.mrcl.proxied_warp</groupId>
+        <artifactId>api</artifactId>
+        <version>1.4.0</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>[/CODE]
+
 [SIZE=4][B]Installation[/B][/SIZE]
 
 [LIST=1]

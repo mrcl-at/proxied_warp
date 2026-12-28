@@ -37,6 +37,26 @@ An optional provider on the target backend can implement `WarpProvider` and regi
 
 Without a provider, Proxied Warp runs the configured command without checking whether the warp exists or whether the player has permission to use it in the warp plugin.
 
+### Using the API with Maven
+
+```xml
+<repositories>
+    <repository>
+        <id>mrcl-repository-releases</id>
+        <url>https://repo.mrcl.at/releases</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>at.mrcl.proxied_warp</groupId>
+        <artifactId>api</artifactId>
+        <version>1.4.0</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
+```
+
 ## Installation
 
 1. Place the matching proxy module in the proxy's `plugins` folder: **`velocity`** for Velocity or **`bungeecord`** for BungeeCord.
