@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 public class VelocityWarpPlugin {
 
     private static final MinecraftChannelIdentifier CHANNEL_IDENTIFIER_WARP = MinecraftChannelIdentifier.from(ProjectVariable.CHANNEL_WARP);
+    private static final MinecraftChannelIdentifier CHANNEL_IDENTIFIER_FALLBACK = MinecraftChannelIdentifier.from(ProjectVariable.CHANNEL_FALLBACK);
     private static final MinecraftChannelIdentifier CHANNEL_IDENTIFIER_MESSAGE = MinecraftChannelIdentifier.from(ProjectVariable.CHANNEL_MESSAGE);
 
     private final ProxyServer server;
@@ -38,6 +39,7 @@ public class VelocityWarpPlugin {
     public void onProxyInitializeEvent(ProxyInitializeEvent event) {
         server.getChannelRegistrar().register(CHANNEL_IDENTIFIER_WARP);
         server.getChannelRegistrar().register(CHANNEL_IDENTIFIER_MESSAGE);
+        server.getChannelRegistrar().register(CHANNEL_IDENTIFIER_FALLBACK);
         metricsFactory.make(this, ProjectVariable.B_STATS_ID_VELOCITY);
     }
 
@@ -49,7 +51,10 @@ public class VelocityWarpPlugin {
 
             server.getPlayer(codec.player()).ifPresentOrElse(player -> {
                 server.getServer(codec.server()).ifPresentOrElse(registeredServer -> {
-                    if (player.getCurrentServer().isPresent() && player.getCurrentServer().get().getServerInfo().equals(registeredServer.getServerInfo())) {
+                    final var sourceServer = player.getCurrentServer();
+                    sourceServer.ifPresent(serverInfo -> addSourceServer(codec, serverInfo.getServerInfo().getName()));
+
+                    if (sourceServer.isPresent() && sourceServer.get().getServerInfo().equals(registeredServer.getServerInfo())) {
                         sendPluginMessage(registeredServer, MinecraftChannelIdentifier.from(event.getIdentifier().getId()), codec.encode());
                     } else {
                         player.createConnectionRequest(registeredServer)
@@ -77,8 +82,22 @@ public class VelocityWarpPlugin {
 
     private Codec getCodec(PluginMessageEvent event) {
         if (event.getIdentifier().equals(CHANNEL_IDENTIFIER_WARP)) return WarpCodec.decode(event.getData());
-        if (event.getIdentifier().equals(CHANNEL_IDENTIFIER_MESSAGE)) return FallbackCodec.decode(event.getData());
+        if (event.getIdentifier().equals(CHANNEL_IDENTIFIER_FALLBACK)) return FallbackCodec.decode(event.getData());
         return null;
+    }
+
+    private void addSourceServer(Codec codec, String sourceServer) {
+        if (codec instanceof FallbackCodec fallbackCodec) {
+            if (isServerInvalid(fallbackCodec.server()))
+                fallbackCodec.server(sourceServer);
+        } else if (codec instanceof WarpCodec warpCodec) {
+            if (isServerInvalid(warpCodec.sourceServer()))
+                warpCodec.sourceServer(sourceServer);
+        }
+    }
+
+    private boolean isServerInvalid(String server) {
+        return server == null || server.isBlank() || server.equals("null");
     }
 
     private void sendPluginMessage(RegisteredServer server, MinecraftChannelIdentifier channel,  String message) {

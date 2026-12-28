@@ -47,12 +47,14 @@ public class BukkitWarpPluginMessageListener implements PluginMessageListener {
     }
 
     private void fallback(Player target, WarpCodec warpCodec, MessageKey messageKey) {
-        this.plugin.sendMessage(target, messageKey);
-        final var fallbackCodec = new FallbackCodec(warpCodec.player(), warpCodec.server(), warpCodec.location());
-        target.sendPluginMessage(
-                this.plugin.getPlugin(),
-                ProjectVariable.CHANNEL_FALLBACK,
-                fallbackCodec.write()
-        );
+        Bukkit.getScheduler().runTaskLater(this.plugin.getPlugin(), () -> {
+            this.plugin.sendMessage(target, messageKey);
+            final var fallbackCodec = new FallbackCodec(warpCodec.player(), warpCodec.sourceServer(), warpCodec.location());
+            target.sendPluginMessage(
+                    this.plugin.getPlugin(),
+                    ProjectVariable.CHANNEL_FALLBACK,
+                    fallbackCodec.write()
+            );
+        }, 4L);
     }
 }

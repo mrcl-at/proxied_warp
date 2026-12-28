@@ -22,6 +22,7 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
         new Metrics(this, ProjectVariable.B_STATS_ID_BUNGEECORD);
         ProxyServer.getInstance().registerChannel(ProjectVariable.CHANNEL_WARP);
         ProxyServer.getInstance().registerChannel(ProjectVariable.CHANNEL_MESSAGE);
+        ProxyServer.getInstance().registerChannel(ProjectVariable.CHANNEL_FALLBACK);
         ProxyServer.getInstance().getPluginManager().registerListener(this, this);
     }
 
@@ -34,7 +35,10 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
             final var player = getPlayerOrThrow(codec);
             final var server = getServerOrThrow(player, codec);
 
-            if (!player.getServer().getInfo().getName().equals(server.getName())) {
+            final var sourceServer = player.getServer().getInfo().getName();
+            addSourceServer(codec, sourceServer);
+
+            if (!sourceServer.equals(server.getName())) {
                 player.connect(server, (result, _) -> {
                     if (result) {
                         sendPluginMessage(player, event.getTag(), codec.encode());
@@ -55,6 +59,20 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
         if (event.getTag().equals(ProjectVariable.CHANNEL_WARP)) return WarpCodec.decode(event.getData());
         if (event.getTag().equals(ProjectVariable.CHANNEL_FALLBACK)) return FallbackCodec.decode(event.getData());
         return null;
+    }
+
+    private void addSourceServer(Codec codec, String sourceServer) {
+        if (codec instanceof FallbackCodec fallbackCodec) {
+            if (isServerInvalid(fallbackCodec.server()))
+                fallbackCodec.server(sourceServer);
+        } else if (codec instanceof WarpCodec warpCodec) {
+            if (isServerInvalid(warpCodec.sourceServer()))
+                warpCodec.sourceServer(sourceServer);
+        }
+    }
+
+    private boolean isServerInvalid(String server) {
+        return server == null || server.isBlank() || server.equals("null");
     }
 
     private ProxiedPlayer getPlayerOrThrow(Codec codec) {
