@@ -38,7 +38,7 @@ public class BungeeWarpPlugin extends Plugin implements Listener {
             final var sourceServer = player.getServer().getInfo().getName();
             addSourceServer(codec, sourceServer);
 
-            if (!sourceServer.equals(server.getName())) {
+            if (!sourceServer.equalsIgnoreCase(server.getName())) {
                 player.connect(server, (result, _) -> {
                     if (result) {
                         sendPluginMessage(player, event.getTag(), codec.encode());
