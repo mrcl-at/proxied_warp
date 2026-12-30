@@ -53,13 +53,13 @@ Server names are compared case-insensitively.
 
 [SIZE=4][B]Warp Provider API[/B][/SIZE]
 
-An optional provider on the target backend can implement [B]WarpProvider[/B] and register it with [B]ProxiedWarpAPI.setProvider(...)[/B]. It must implement [B]warpExists(warpName)[/B] and may override [B]hasPermission(warpName, playerName)[/B] (which defaults to [B]true[/B]). Only one provider can be registered at a time; unregister it with [B]setProvider(null)[/B] when disabling the plugin. See the [URL='https://github.com/mrcl-at/proxied_warp/tree/v1.4.0/example-provider-plugin']example-provider-plugin[/URL] for an example.
+An optional provider on the target backend can implement [B]WarpProvider[/B] and register it with [B]ProxiedWarpAPI.setProvider(...)[/B]. It must implement [B]warpExists(warpName)[/B] and may override [B]hasPermission(warpName, playerName)[/B] (which defaults to [B]true[/B]). Only one provider can be registered at a time; unregister it with [B]setProvider(null)[/B] when disabling the plugin. See the [URL='https://github.com/mrcl-at/proxied_warp/tree/v1.4.1/example-provider-plugin']example-provider-plugin[/URL] for an example.
 
 Without a provider, Proxied Warp runs the configured command without checking whether the warp exists or whether the player has permission to use it in the warp plugin.
 
 [SIZE=3][B]Using the API with Maven[/B][/SIZE]
 
-Javadoc is available at [URL='https://repo.mrcl.at/javadoc/releases/at/mrcl/proxied_warp/api/1.4.0/']https://repo.mrcl.at/javadoc/releases/at/mrcl/proxied_warp/api/1.4.0/[/URL].
+Javadoc is available at [URL='https://repo.mrcl.at/javadoc/releases/at/mrcl/proxied_warp/api/1.4.1/']https://repo.mrcl.at/javadoc/releases/at/mrcl/proxied_warp/api/1.4.1/[/URL].
 
 [CODE]<repositories>
     <repository>
@@ -72,7 +72,7 @@ Javadoc is available at [URL='https://repo.mrcl.at/javadoc/releases/at/mrcl/prox
     <dependency>
         <groupId>at.mrcl.proxied_warp</groupId>
         <artifactId>api</artifactId>
-        <version>1.4.0</version>
+        <version>1.4.1</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>[/CODE]
