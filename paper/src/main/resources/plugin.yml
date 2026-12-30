@@ -1,6 +1,6 @@
 main: at.mrcl.proxied_warp.paper.PaperWarpPlugin
 name: proxied_warp
-version: 1.4.0
+version: 1.4.1
 
 author: mrcl
 

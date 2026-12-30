@@ -1,6 +1,6 @@
 main: at.mrcl.proxied_warp.example.provider.ProxiedWarpProviderPlugin
 name: proxied_warp-provider-example
-version: 1.4.0
+version: 1.4.1
 
 author: mrcl
 

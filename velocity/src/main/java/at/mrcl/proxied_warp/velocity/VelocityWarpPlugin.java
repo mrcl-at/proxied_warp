@@ -17,7 +17,7 @@ import com.velocitypowered.api.proxy.server.RegisteredServer;
 import org.bstats.velocity.Metrics;
 import org.slf4j.Logger;
 
-@Plugin( id = "proxied_warp", name = "proxied_warp", version = "1.4.0", authors = { "mrcl" })
+@Plugin( id = "proxied_warp", name = "proxied_warp", version = "1.4.1", authors = { "mrcl" })
 public class VelocityWarpPlugin {
 
     private static final MinecraftChannelIdentifier CHANNEL_IDENTIFIER_WARP = MinecraftChannelIdentifier.from(ProjectVariable.CHANNEL_WARP);
