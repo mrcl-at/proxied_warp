@@ -39,6 +39,8 @@ Without a provider, Proxied Warp runs the configured command without checking wh
 
 ### Using the API with Maven
 
+Javadoc is available at [https://repo.mrcl.at/javadoc/releases/at/mrcl/proxied_warp/api/1.4.0/](https://repo.mrcl.at/javadoc/releases/at/mrcl/proxied_warp/api/1.4.0/).
+
 ```xml
 <repositories>
     <repository>
